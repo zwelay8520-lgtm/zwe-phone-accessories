@@ -1,0 +1,443 @@
+<!DOCTYPE html>
+<html lang="my">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Zwe Phone Accessories</title>
+  <style>
+    :root {
+      --bg: #0f172a;
+      --card: #1e293b;
+      --text: #f8fafc;
+      --muted: #cbd5e1;
+      --accent: #38bdf8;
+      --accent2: #f97316;
+      --border: #334155;
+    }
+    * { box-sizing: border-box; }
+    body {
+      margin: 0;
+      font-family: system-ui, -apple-system, sans-serif;
+      background: var(--bg);
+      color: var(--text);
+      padding-bottom: 84px;
+    }
+    header {
+      position: sticky;
+      top: 0;
+      z-index: 20;
+      background: rgba(15, 23, 42, 0.95);
+      backdrop-filter: blur(8px);
+      border-bottom: 1px solid var(--border);
+      padding: 14px 16px;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      gap: 10px;
+    }
+    header h1 {
+      margin: 0;
+      font-size: 1.05rem;
+    }
+    header p {
+      margin: 2px 0 0;
+      font-size: 0.78rem;
+      color: var(--muted);
+    }
+    .cart-btn {
+      background: var(--accent);
+      color: #0f172a;
+      border: none;
+      border-radius: 10px;
+      padding: 9px 13px;
+      font-weight: 700;
+      cursor: pointer;
+      font-size: 0.88rem;
+      white-space: nowrap;
+    }
+    .grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(165px, 1fr));
+      gap: 12px;
+      padding: 14px;
+      max-width: 900px;
+      margin: 0 auto;
+    }
+    .card {
+      background: var(--card);
+      border: 1px solid var(--border);
+      border-radius: 14px;
+      overflow: hidden;
+      display: flex;
+      flex-direction: column;
+    }
+    .img-wrap {
+      position: relative;
+      aspect-ratio: 1 / 1;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      overflow: hidden;
+    }
+    .img-wrap.blue { background: #0c4a6e; }
+    .img-wrap.orange { background: #7c2d12; }
+    .img-wrap img {
+      width: 100%;
+      height: 100%;
+      object-fit: cover;
+      display: block;
+    }
+    .fallback-label {
+      display: none;
+      font-weight: 700;
+      font-size: 0.95rem;
+      padding: 10px;
+      text-align: center;
+    }
+    .img-wrap.broken .fallback-label { display: block; }
+    .content {
+      padding: 12px;
+      display: flex;
+      flex-direction: column;
+      gap: 5px;
+      flex: 1;
+    }
+    .title { font-weight: 700; font-size: 0.94rem; line-height: 1.35; }
+    .meta { color: var(--muted); font-size: 0.79rem; line-height: 1.35; }
+    .price { color: var(--accent); font-weight: 700; font-size: 0.96rem; margin-top: auto; padding-top: 4px; }
+    .add-btn {
+      width: 100%;
+      padding: 9px;
+      border: none;
+      border-radius: 9px;
+      background: #334155;
+      color: var(--text);
+      font-weight: 600;
+      cursor: pointer;
+      margin-top: 4px;
+    }
+    .add-btn:hover { background: #475569; }
+    .modal-backdrop {
+      display: none;
+      position: fixed;
+      inset: 0;
+      background: rgba(0, 0, 0, 0.72);
+      z-index: 50;
+      padding: 14px;
+      overflow-y: auto;
+    }
+    .modal-backdrop.open { display: flex; align-items: flex-end; justify-content: center; }
+    .modal {
+      background: var(--card);
+      border: 1px solid var(--border);
+      border-radius: 18px 18px 0 0;
+      width: 100%;
+      max-width: 540px;
+      padding: 16px;
+      max-height: 90vh;
+      overflow-y: auto;
+    }
+    .modal-head {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      margin-bottom: 12px;
+    }
+    .modal-head h2 { margin: 0; font-size: 1.05rem; }
+    .close-btn {
+      background: transparent;
+      color: var(--muted);
+      border: 1px solid var(--border);
+      border-radius: 8px;
+      padding: 4px 10px;
+      cursor: pointer;
+    }
+    .cart-item {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      padding: 8px 0;
+      border-bottom: 1px solid var(--border);
+      gap: 8px;
+      font-size: 0.88rem;
+    }
+    .qty-controls { display: flex; align-items: center; gap: 6px; }
+    .qty-controls button {
+      width: 26px;
+      height: 26px;
+      border-radius: 6px;
+      border: 1px solid var(--border);
+      background: var(--bg);
+      color: var(--text);
+      cursor: pointer;
+    }
+    .form-grid {
+      display: grid;
+      gap: 8px;
+      margin-top: 12px;
+    }
+    input, textarea {
+      width: 100%;
+      padding: 10px;
+      border-radius: 9px;
+      border: 1px solid var(--border);
+      background: var(--bg);
+      color: var(--text);
+      font-size: 0.9rem;
+    }
+    .actions {
+      display: flex;
+      gap: 8px;
+      margin-top: 12px;
+      flex-wrap: wrap;
+    }
+    .primary-btn {
+      flex: 1;
+      padding: 11px;
+      border: none;
+      border-radius: 10px;
+      background: var(--accent2);
+      color: #fff;
+      font-weight: 700;
+      cursor: pointer;
+    }
+    .secondary-btn {
+      padding: 11px 14px;
+      border: 1px solid var(--border);
+      border-radius: 10px;
+      background: var(--bg);
+      color: var(--text);
+      cursor: pointer;
+    }
+    pre {
+      background: var(--bg);
+      border: 1px solid var(--border);
+      border-radius: 10px;
+      padding: 10px;
+      white-space: pre-wrap;
+      font-size: 0.82rem;
+      margin-top: 10px;
+    }
+    #status {
+      margin-top: 8px;
+      font-size: 0.85rem;
+      color: #4ade80;
+      min-height: 18px;
+    }
+  </style>
+</head>
+<body>
+  <header>
+    <div>
+      <h1>Zwe Phone Accessories</h1>
+      <p>အမြန်အားသွင်းကြိုးနှင့် ဒေတာကြိုးများ • Viber မှ မှာယူနိုင်ပါသည်</p>
+    </div>
+    <button class="cart-btn" onclick="openCart()">ခြင်းတောင်း (<span id="cart-count">0</span>)</button>
+  </header>
+
+  <main class="grid" id="catalog"></main>
+
+  <div class="modal-backdrop" id="cart-modal" onclick="backdropClose(event)">
+    <div class="modal">
+      <div class="modal-head">
+        <h2>မှာယူမည့် စာရင်း</h2>
+        <button class="close-btn" onclick="closeCart()">ပိတ်မည်</button>
+      </div>
+      <div id="cart-items"></div>
+      <div class="form-grid">
+        <input id="cust-name" type="text" placeholder="ဝယ်ယူသူ အမည်" />
+        <input id="cust-phone" type="tel" placeholder="ဆက်သွယ်ရန် ဖုန်းနံပါတ်" />
+        <textarea id="cust-addr" rows="2" placeholder="ပို့ဆောင်ရန် လိပ်စာ / မြို့နယ်"></textarea>
+      </div>
+      <div class="actions">
+        <button class="primary-btn" onclick="buildAndCopyOrder()">Viber တွင် ပို့ရန် စာကူးမည်</button>
+        <button class="secondary-btn" onclick="copyPhone()">Viber နံပါတ်ကူးမည်</button>
+      </div>
+      <pre id="preview">ပစ္စည်းရွေးပြီး မှာယူစာရင်းကို ဤနေရာတွင် ကြည့်နိုင်ပါသည်။</pre>
+      <div id="status"></div>
+    </div>
+  </div>
+
+  <script>
+    var products = [
+      {
+        id: 'blue-micro',
+        name: 'Zwe အားသွင်းကြိုး (အပြာ - Micro)',
+        variant: 'အပြာရောင် ဘူး • Micro USB ခေါင်း',
+        note: 'အားသွင်းနှင့် ဒေတာကူးရန် သင့်တော်သည်',
+        price: 5000,
+        img: './1798203778018.jpg',
+        theme: 'blue'
+      },
+      {
+        id: 'blue-typec',
+        name: 'Zwe အားသွင်းကြိုး (အပြာ - Type-C)',
+        variant: 'အပြာရောင် ဘူး • Type-C ခေါင်း',
+        note: 'အမြန်အားသွင်း • ကြိုးသားခိုင်ခံ့သည်',
+        price: 5000,
+        img: './1798203778018.jpg',
+        theme: 'blue'
+      },
+      {
+        id: 'orange-micro',
+        name: 'Zwe အားသွင်းကြိုး (လိမ္မော် - Micro)',
+        variant: 'လိမ္မော်ရောင် ဘူး • Micro USB ခေါင်း',
+        note: 'အားသွင်းနှင့် ဒေတာကူးရန် သင့်တော်သည်',
+        price: 4500,
+        img: './1798203864160.jpg',
+        theme: 'orange'
+      },
+      {
+        id: 'orange-typec',
+        name: 'Zwe အားသွင်းကြိုး (လိမ္မော် - Type-C)',
+        variant: 'လိမ္မော်ရောင် ဘူး • Type-C ခေါင်း',
+        note: 'အမြန်အားသွင်း • ကြိုးသားခိုင်ခံ့သည်',
+        price: 4500,
+        img: './1798203864160.jpg',
+        theme: 'orange'
+      }
+    ];
+
+    var cart = [];
+
+    function fmt(n) {
+      return n.toString().replace(/\B(?=(\d{3})+(?!\d))/g, ',') + ' ကျပ်';
+    }
+
+    function renderCatalog() {
+      var el = document.getElementById('catalog');
+      var html = '';
+      for (var i = 0; i < products.length; i++) {
+        var p = products[i];
+        html += '<div class="card">' +
+          '<div class="img-wrap ' + p.theme + '">' +
+            '<img src="' + p.img + '" alt="' + p.name + '" onerror="this.parentElement.classList.add(\'broken\');this.style.display=\'none\';" />' +
+            '<div class="fallback-label">' + p.variant + '</div>' +
+          '</div>' +
+          '<div class="content">' +
+            '<div class="title">' + p.name + '</div>' +
+            '<div class="meta">' + p.variant + '<br>' + p.note + '</div>' +
+            '<div class="price">' + fmt(p.price) + '</div>' +
+            '<button class="add-btn" onclick="addToCart(\'' + p.id + '\')">ခြင်းတောင်းထဲ ထည့်မည်</button>' +
+          '</div>' +
+        '</div>';
+      }
+      el.innerHTML = html;
+    }
+
+    function addToCart(id) {
+      var prod = null;
+      for (var i = 0; i < products.length; i++) {
+        if (products[i].id === id) { prod = products[i]; break; }
+      }
+      if (!prod) return;
+      var found = null;
+      for (var j = 0; j < cart.length; j++) {
+        if (cart[j].id === id) { found = cart[j]; break; }
+      }
+      if (found) {
+        found.qty += 1;
+      } else {
+        cart.push({ id: prod.id, name: prod.name, price: prod.price, qty: 1 });
+      }
+      updateBadge();
+      renderCart();
+    }
+
+    function changeQty(id, delta) {
+      for (var i = 0; i < cart.length; i++) {
+        if (cart[i].id === id) {
+          cart[i].qty += delta;
+          if (cart[i].qty <= 0) cart.splice(i, 1);
+          break;
+        }
+      }
+      updateBadge();
+      renderCart();
+    }
+
+    function updateBadge() {
+      var totalQty = 0;
+      for (var i = 0; i < cart.length; i++) totalQty += cart[i].qty;
+      document.getElementById('cart-count').textContent = totalQty;
+    }
+
+    function renderCart() {
+      var el = document.getElementById('cart-items');
+      if (cart.length === 0) {
+        el.innerHTML = '<div class="meta">ခြင်းတောင်းထဲတွင် ပစ္စည်းမရှိသေးပါ။ ကြိုက်နှစ်သက်ရာ ကြိုးကို ရွေးထည့်ပါ။</div>';
+        return;
+      }
+      var html = '';
+      for (var i = 0; i < cart.length; i++) {
+        var item = cart[i];
+        html += '<div class="cart-item">' +
+          '<div>' + item.name + '<br><span class="meta">' + fmt(item.price * item.qty) + '</span></div>' +
+          '<div class="qty-controls">' +
+            '<button onclick="changeQty(\'' + item.id + '\', -1)">-</button>' +
+            '<span>' + item.qty + '</span>' +
+            '<button onclick="changeQty(\'' + item.id + '\', 1)">+</button>' +
+          '</div>' +
+        '</div>';
+      }
+      el.innerHTML = html;
+    }
+
+    function copyText(text) {
+      if (navigator.clipboard && navigator.clipboard.writeText) {
+        navigator.clipboard.writeText(text).catch(function() { fallbackCopy(text); });
+      } else {
+        fallbackCopy(text);
+      }
+    }
+
+    function fallbackCopy(text) {
+      var ta = document.createElement('textarea');
+      ta.value = text;
+      document.body.appendChild(ta);
+      ta.select();
+      document.execCommand('copy');
+      document.body.removeChild(ta);
+    }
+
+    function buildAndCopyOrder() {
+      var lines = ['⚡ Zwe Phone Accessories မှာယူမှုစာရင်း'];
+      var t = 0;
+      for (var i = 0; i < cart.length; i++) {
+        var sub = cart[i].price * cart[i].qty;
+        t += sub;
+        lines.push((i + 1) + '. ' + cart[i].name + ' (' + cart[i].qty + ' ခု) = ' + fmt(sub));
+      }
+      lines.push('စုစုပေါင်းကျသင့်ငွေ: ' + fmt(t));
+      lines.push('အမည်: ' + (document.getElementById('cust-name').value || '-'));
+      lines.push('ဖုန်းနံပါတ်: ' + (document.getElementById('cust-phone').value || '-'));
+      lines.push('လိပ်စာ: ' + (document.getElementById('cust-addr').value || '-'));
+      var txt = lines.join('\n');
+      copyText(txt);
+      document.getElementById('preview').textContent = txt;
+      document.getElementById('status').textContent = 'မှာယူမှုစာသား ကူးယူပြီးပါပြီ။ Viber တွင် Paste ချပြီး ပို့နိုင်ပါသည်။';
+    }
+
+    function copyPhone() {
+      copyText('+959970553334');
+      document.getElementById('status').textContent = 'Viber ဖုန်းနံပါတ် ကူးယူပြီးပါပြီ။';
+    }
+
+    function openCart() {
+      renderCart();
+      document.getElementById('cart-modal').classList.add('open');
+    }
+
+    function closeCart() {
+      document.getElementById('cart-modal').classList.remove('open');
+    }
+
+    function backdropClose(e) {
+      if (e.target.id === 'cart-modal') closeCart();
+    }
+
+    renderCatalog();
+    updateBadge();
+  </script>
+</body>
+</html>
